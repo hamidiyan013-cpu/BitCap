@@ -185,6 +185,12 @@
     rows.replaceChildren();
     clips.replaceChildren();
     $("#count").textContent = fa(project.cues.length) + " زیرنویس";
+    const selectedCue = project.cues[selected];
+    $("#selected-word").textContent = selectedCue?.words[word]?.text || "کلمه‌ای انتخاب نشده";
+    $('[data-act="edit-cue"]').disabled = !selectedCue;
+    $("#transfer-help").textContent = selectedCue
+      ? "کلمه و واژه‌های بین آن و لبهٔ زیرنویس منتقل می‌شوند."
+      : "ابتدا یک زیرنویس انتخاب کنید.";
     project.cues.forEach((cue, i) => {
       const row = make("div", "cue" + (i === selected ? " selected" : ""));
       row.tabIndex = 0;
@@ -355,6 +361,7 @@
     total = duration();
     $(".project-name").textContent = project.title;
     document.title = project.title + " • BitCap";
+    $("#demo-label").hidden = !project.demo || !!mediaUrl;
     $(".poster").hidden = !project.demo || !!mediaUrl;
     video.hidden = !mediaUrl;
     $("#emptyScene").hidden = project.demo || !!mediaUrl;
@@ -709,6 +716,13 @@
   }
   function actions(act) {
     switch (act) {
+      case "save":
+        return saveProject();
+      case "add-cue":
+        return openEdit(true);
+      case "edit-cue":
+        if (project.cues[selected]) return openEdit();
+        return;
       case "files":
         return panelFiles();
       case "project":

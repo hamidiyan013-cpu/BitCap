@@ -910,3 +910,150 @@ dialog p {
   color: white;
   background-color: #a52341;
 }
+
+/* Workspace hierarchy */
+:root {
+  --line: rgba(225, 217, 241, .17);
+  --dim: #cbc5d5;
+}
+body {
+  background: radial-gradient(ellipse at 60% -20%, #3f315766, transparent 55%), #100f16;
+}
+.titlebar {
+  min-height: 60px;
+  padding-left: 24px;
+  gap: 20px;
+}
+.brand { gap: 14px; }
+.brand strong { font-size: 1.34em; }
+.project-context { color: #aaa3b7; font-size: .76em; }
+.project-name { font-size: .98em; }
+.head-actions { gap: 10px; }
+.open-media, .save-project {
+  min-height: 40px;
+  padding: .48em .85em;
+  color: #e2dbe9;
+  border: 1px solid #ffffff1b;
+  background: #ffffff08;
+  font-size: .86em;
+}
+.open-media:hover, .save-project:hover { background: #ffffff18; }
+.export { min-height: 40px; }
+.glass {
+  border-color: #f4eaff1f;
+  background: linear-gradient(140deg, #302a3bd9, #211e2adf 65%, #27232fe8);
+}
+.rail {
+  min-height: 300px;
+  padding: 10px 0;
+  height: 82%;
+}
+.rail button { min-height: 42px; }
+.scene { background: #15131b; }
+.demo-label {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  left: 18px;
+  padding: 5px 12px;
+  border: 1px solid #ffffff38;
+  border-radius: 8px;
+  background: #17131ad9;
+  color: #e9e2f1;
+  font-size: .75em;
+}
+.inspector { padding: 0 16px; }
+.panel-title { min-height: 58px; }
+.panel-title h1 { font-size: 1.05em; }
+.panel-title span { background: #ffffff10; }
+.transcript-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  gap: 8px;
+  color: #c3bbcf;
+  font-size: .76em;
+}
+.transcript-intro button {
+  color: #e2caff;
+  font-size: 1em;
+  background: #9c6be01c;
+  border: 1px solid #b489ee40;
+  white-space: nowrap;
+}
+#cues { gap: 6px; }
+.cue {
+  min-height: 58px;
+  padding: 8px 10px;
+  background: #ffffff08;
+}
+.cue:hover { background-color: #ffffff0a; border-color: #ffffff35; }
+.cue.selected { background: #6d479b38; border-color: #b98aff; }
+.words { font-size: 1em; line-height: 1.65; }
+.times { color: #d3cbdf; font-size: .72em; }
+.word.chosen { color: #fff; }
+.word-actions {
+  padding: 12px 0 14px;
+  border-top: 1px solid #ffffff19;
+}
+.selection-heading, .selection-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.selection-heading { justify-content: space-between; }
+.selection-label { color: #c3bbcf; font-size: .74em; }
+#selected-word {
+  font-size: .86em;
+  background: #9863e540;
+  border: 1px solid #b78af068;
+  border-radius: 7px;
+  padding: 2px 8px;
+}
+.selection-heading button {
+  color: #e8d6ff;
+  font-size: .77em;
+  border: 1px solid #ffffff20;
+  background: #ffffff09;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+.word-actions p { margin: 8px 0; color: #bbb3c5; font-size: .7em; }
+.word-actions .transfer-buttons { display: flex; gap: 8px; }
+.word-actions .transfer-buttons button {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: .55em .6em;
+  font-size: .8em;
+}
+.timeline-tools { gap: 12px; }
+.pill { font-size: .84em; min-height: 40px; padding: .55em .85em; }
+button:disabled { color: #aaa2b6; opacity: .48; }
+@media (max-width: 1200px) {
+  .project-context, .save-project { display: none; }
+  .inspector { padding: 0 10px; }
+  .selection-heading { align-items: flex-start; }
+  .selection-heading > div { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .transcript-intro { font-size: .68em; }
+  .word-actions p { font-size: .68em; }
+  .word-actions .transfer-buttons button { font-size: .72em; }
+}
+@media (max-width: 660px) {
+  .open-media { font-size: 0; padding: 8px; }
+  .open-media svg { font-size: 16px; }
+  .titlebar { min-height: 56px; padding-left: 10px; }
+  .word-actions { padding: 10px 0; }
+  .selection-heading > div { flex-direction: row; align-items: center; }
+  .transcript-intro { font-size: .76em; }
+}
+@media (min-width: 921px) and (max-height: 820px) {
+  .panel-title { min-height: 48px; }
+  .transcript-intro { min-height: 32px; }
+  .cue { min-height: 48px; padding: 4px 9px; }
+  .words { line-height: 1.4; }
+  .word-actions { padding: 8px 0; }
+  .word-actions p { margin: 4px 0; }
+  .word-actions .transfer-buttons button { min-height: 36px; }
+}
