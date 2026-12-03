@@ -9,7 +9,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-internal sealed class EditorWindow : Form
+internal sealed partial class EditorWindow : Form
 {
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
@@ -197,39 +197,5 @@ internal sealed class EditorWindow : Form
         if (p.Y < Grip) m.Result = (IntPtr)(left ? 13 : right ? 14 : 12);
         else if (p.Y >= ClientSize.Height - Grip) m.Result = (IntPtr)(left ? 16 : right ? 17 : 15);
         else if (left || right) m.Result = (IntPtr)(left ? 10 : 11);
-    }
-
-    async Task TestAsync()
-    {
-        try
-        {
-            await Task.Delay(700);
-            var core = view.CoreWebView2;
-            using (var file = File.Create(Path.Combine(testOutput, "BitCap-Editor.png")))
-                await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
-            var script = @"(() => {
-              const pick = s => document.querySelector(s);
-              if (pick('.window-tools').hidden || !pick('.poster').naturalWidth) return false;
-              pick('.selected .word').click();
-              pick('[data-act=move-prev]').click();
-              if (pick('.selected .num').textContent !== '۲') return false;
-              pick('[data-act=undo]').click();
-              return pick('.selected .num').textContent === '۳';
-            })()";
-            if (await core.ExecuteScriptAsync(script) != "true") throw new Exception("Desktop editor smoke test failed");
-            FinishTest(null);
-        }
-        catch (Exception ex) { FinishTest(ex.ToString()); }
-    }
-
-    void FinishTest(string error)
-    {
-        if (error != null)
-        {
-            File.WriteAllText(Path.Combine(testOutput, "error.txt"), error);
-            Environment.ExitCode = 1;
-        }
-        canClose = true;
-        BeginInvoke(new Action(Close));
     }
 }

@@ -644,6 +644,7 @@
     }));
   }
   function move(step) {
+    pause();
     const c = project.cues[selected];
     if (!c) return;
     const entire = step < 0 ? word === c.words.length - 1 : word === 0;
@@ -921,10 +922,33 @@
       if (ctx) await ctx.close();
     }
   }
-  $("#mediaFile").onchange = e => {
+  let mediaRequest = 0;
+  async function canOpenMedia(file) {
+    const probe = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    probe.preload = "metadata";
+    try {
+      return await new Promise(resolve => {
+        probe.onloadedmetadata = () => resolve(true);
+        probe.onerror = () => resolve(false);
+        probe.src = url;
+      });
+    } finally {
+      probe.removeAttribute("src");
+      probe.load();
+      URL.revokeObjectURL(url);
+    }
+  }
+  $("#mediaFile").onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
     const keep = importMode === "relink" || !project.demo && !project.media && project.cues.length > 0;
+    // Leave the open document intact until this media can actually be decoded.
+    const request = ++mediaRequest;
+    const current = project;
+    const readable = await canOpenMedia(f);
+    if (request !== mediaRequest || current !== project) return;
+    if (!readable) return notify("این فایل باز نشد. یک فایل MP4، WebM یا WAV انتخاب کنید.");
     if (!keep && !replaceConfirm()) return;
     dropMedia();
     if (!keep) {
