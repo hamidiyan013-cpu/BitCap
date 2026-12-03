@@ -1057,3 +1057,12 @@ button:disabled { color: #aaa2b6; opacity: .48; }
   .word-actions p { margin: 4px 0; }
   .word-actions .transfer-buttons button { min-height: 36px; }
 }
+@media (min-width: 921px) {
+  .panel-title { min-height: 52px; }
+  .transcript-intro { min-height: 34px; }
+  .cue { min-height: 52px; padding: 4px 9px; }
+  .words { font-size: .94em; line-height: 1.38; }
+  .word-actions { padding: 8px 0; }
+  .word-actions p { margin: 5px 0; }
+  .word-actions .transfer-buttons button { min-height: 38px; }
+}
