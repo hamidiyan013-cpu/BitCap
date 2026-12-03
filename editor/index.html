@@ -2,12 +2,17 @@
 <html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BitCap • ویرایش زیرنویس</title><link rel="icon" href="assets/bitcap.ico"><link rel="stylesheet" href="editor.css"></head>
 <body>
 <header class="titlebar"><div class="brand"><img src="assets/bitcap.ico" alt=""><strong>BitCap</strong><b>/</b><button class="project-name" data-act="project" dir="auto">پروژه مستند خلاقیت</button></div>
-<div class="head-actions"><div class="undo-group"><button data-act="undo" title="واگرد (Ctrl+Z)" data-icon="undo-2"></button><button data-act="redo" title="انجام دوباره (Ctrl+Y)" data-icon="redo-2"></button></div><i class="divider"></i><button class="accent export" data-act="export"><i data-icon="upload"></i>خروجی گرفتن</button></div></header>
+<div class="head-actions"><div class="undo-group"><button data-act="undo" title="واگرد (Ctrl+Z)" data-icon="undo-2"></button><button data-act="redo" title="انجام دوباره (Ctrl+Y)" data-icon="redo-2"></button></div><i class="divider"></i><button class="accent export" data-act="export"><i data-icon="upload"></i>خروجی گرفتن</button>
+<div class="window-tools" hidden>
+  <button data-window="minimize" title="کوچک کردن پنجره" data-icon="minus"></button>
+  <button data-window="maximize" title="تغییر اندازهٔ پنجره" data-icon="square"></button>
+  <button data-window="close" title="بستن BitCap" data-icon="x"></button>
+</div></div></header>
 <main>
 <section class="workspace">
 <nav class="rail glass" aria-label="ابزارهای تدوین">
-<button data-act="files" title="وارد کردن فایل" data-icon="file-video-camera"></button>
-<button data-act="transcript" title="رونوشت و زیرنویس" data-icon="square-dashed-text" class="current"></button>
+<button data-act="files" title="وارد کردن فایل" data-icon="square-play"></button>
+<button data-act="transcript" title="رونوشت و زیرنویس" data-icon="type-outline" class="current"></button>
 <button data-act="sound" title="صدا و موج صوتی" data-icon="audio-lines"></button>
 <button data-act="edit" title="ویرایش و تقسیم زیرنویس" data-icon="scissors"></button>
 <button data-act="style" title="ظاهر زیرنویس" data-icon="sliders-horizontal"></button>

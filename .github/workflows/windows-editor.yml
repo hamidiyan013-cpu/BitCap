@@ -21,6 +21,8 @@ jobs:
           python -m unittest discover -s tests
       - name: Build the offline editor
         run: python windows/package.py dist/BitCap.html
+      - name: Publish Windows host
+        run: dotnet publish windows/BitCap.csproj -c Release -o dist/desktop
       - name: Compile the per-user installer
         shell: pwsh
         run: |
@@ -40,9 +42,16 @@ jobs:
           if ($dom -notmatch 'class="word chosen"') { throw 'Editor did not initialize in Edge' }
           $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'BitCap\BitCap.lnk'
           if (!(Test-Path $shortcut)) { throw 'Start menu shortcut missing' }
+          $testDir = (Resolve-Path 'dist').Path
+          $app = Join-Path $target 'BitCap.exe'
+          $check = Start-Process $app -ArgumentList '--test',("`"$testDir`"") -PassThru
+          if (!$check.WaitForExit(60000)) { throw 'Window failed to initialize within 60s' }
+          if ($check.ExitCode -ne 0) { Get-Content dist/error.txt; throw 'Window test failed' }
+          if (!(Test-Path dist/BitCap-Editor.png)) { throw 'Missing window capture' }
       - uses: actions/upload-artifact@v4
         with:
           name: BitCap-Windows
           path: |
             dist/BitCap-Setup.exe
             windows/Guide-FA.html
+            dist/BitCap-Editor.png

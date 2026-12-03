@@ -497,7 +497,37 @@
     f.value = "";
     f.click();
   }
+  const desktop = window.chrome?.webview;
+  let pendingSave = null;
+  if (desktop) {
+    $(".window-tools").hidden = false;
+    window.hasUnsavedEdits = () => dirty;
+    $(".window-tools").onclick = event => {
+      const control = event.target.closest("[data-window]");
+      if (control) desktop.postMessage(control.dataset.window);
+    };
+    $(".titlebar").onmousedown = event => {
+      if (event.button === 0 && !event.target.closest("button")) desktop.postMessage("drag");
+    };
+    $(".titlebar").ondblclick = event => {
+      if (!event.target.closest("button")) desktop.postMessage("maximize");
+    };
+    desktop.addEventListener("message", event => {
+      if (!pendingSave) return;
+      if (event.data === "saved") {
+        if (pendingSave.name.endsWith(".bitcap") && JSON.stringify(project,null,2) === pendingSave.data) dirty = false;
+        notify("فایل ذخیره شد.");
+      }
+      pendingSave = null;
+    });
+  }
   function saveBlob(name, raw, type) {
+    if (desktop) {
+      if (pendingSave) return;
+      pendingSave = { name, data:raw };
+      desktop.postMessage(JSON.stringify(pendingSave));
+      return;
+    }
     const href = URL.createObjectURL(new Blob([raw], {
         type
       })),
@@ -512,6 +542,7 @@
   const filename = () => project.title.replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim() || "BitCap";
   function saveProject() {
     saveBlob(filename() + ".bitcap", JSON.stringify(project, null, 2), "application/json");
+    if (desktop) return;
     dirty = false;
     notify("فایل پروژه برای ذخیره آماده شد.");
   }
@@ -665,7 +696,7 @@
       if (!project.cues.length) return error(b, "هنوز زیرنویسی ندارید.");
       saveBlob(filename() + ".srt", "\uFEFF" + C.srt(project.cues), "application/x-subrip;charset=utf-8");
       dialog.close();
-      notify("خروجی SRT برای ذخیره آماده شد.");
+      if (!desktop) notify("خروجی SRT برای ذخیره آماده شد.");
     }, "download"), actionButton("ذخیرهٔ پروژهٔ قابل ویرایش", saveProject, "save"));
   }
   function engines() {

@@ -888,3 +888,25 @@ dialog p {
 .word[draggable] {
   cursor: grab;
 }
+
+.titlebar:has(.window-tools:not([hidden])) {
+  padding-right: .65vw;
+  user-select: none;
+}
+.window-tools {
+  display: flex;
+  align-items: center;
+}
+.window-tools button {
+  width: 2.55em;
+  color: #dfdce7;
+  height: 2.65em;
+}
+.window-tools button svg {
+  height: 1em;
+  width: 1em;
+}
+.window-tools button:last-child:hover {
+  color: white;
+  background-color: #a52341;
+}
