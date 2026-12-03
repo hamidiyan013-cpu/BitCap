@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BitCap • ویرایش زیرنویس</title><link rel="icon" href="assets/bitcap.ico"><link rel="stylesheet" href="editor.css"></head>
+<body>
+<header class="titlebar"><div class="brand"><img src="assets/bitcap.ico" alt=""><strong>BitCap</strong><b>/</b><button class="project-name" data-act="project" dir="auto">پروژه مستند خلاقیت</button></div>
+<div class="head-actions"><div class="undo-group"><button data-act="undo" title="واگرد (Ctrl+Z)" data-icon="undo-2"></button><button data-act="redo" title="انجام دوباره (Ctrl+Y)" data-icon="redo-2"></button></div><i class="divider"></i><button class="accent export" data-act="export"><i data-icon="upload"></i>خروجی گرفتن</button></div></header>
+<main>
+<section class="workspace">
+<nav class="rail glass" aria-label="ابزارهای تدوین">
+<button data-act="files" title="وارد کردن فایل" data-icon="file-video-camera"></button>
+<button data-act="transcript" title="رونوشت و زیرنویس" data-icon="square-dashed-text" class="current"></button>
+<button data-act="sound" title="صدا و موج صوتی" data-icon="audio-lines"></button>
+<button data-act="edit" title="ویرایش و تقسیم زیرنویس" data-icon="scissors"></button>
+<button data-act="style" title="ظاهر زیرنویس" data-icon="sliders-horizontal"></button>
+<button data-act="project" title="تنظیمات پروژه" data-icon="settings"></button>
+</nav>
+<section class="viewer glass" aria-label="پیش‌نمایش ویدیو"><div class="scene"><img class="poster" src="assets/studio.webp" alt="قاب نمونهٔ مستند خلاقیت"><video playsinline preload="metadata" hidden></video><span id="emptyScene" hidden dir="rtl">برای پیش‌نمایش، فایل رسانه را باز کنید.</span><div id="overlay" dir="rtl"></div></div>
+<div class="player toolbar"><button data-act="viewer-full" title="پیش‌نمایش تمام‌صفحه" data-icon="maximize"></button><div class="vol"><button data-act="mute" title="قطع یا وصل صدا" data-icon="volume-2"></button><input type="range" aria-label="بلندی صدای پیش‌نمایش" class="volume" min="0" max="1" step=".01" value=".8"></div>
+<div class="transport"><button data-act="prev" title="زیرنویس قبلی" data-icon="skip-back"></button><button class="round accent" data-act="play" title="پخش یا مکث" data-icon="play"></button><button data-act="next" title="زیرنویس بعدی" data-icon="skip-forward"></button></div>
+<div class="clock"></div><button id="speed" data-act="speed" title="سرعت پخش">1.0 ×</button><button data-act="cc" title="نمایش زیرنویس روی تصویر" data-icon="captions"></button></div></section>
+<aside class="inspector glass" dir="rtl"><header class="panel-title"><i data-icon="notebook-text"></i><h1>رونوشت و زیرنویس</h1><span id="count"></span></header><div id="cues" aria-label="فهرست زیرنویس‌ها"></div>
+<section class="word-actions"><p>عملیات روی کلمهٔ انتخاب‌شده</p><div><button data-act="move-next"><i data-icon="arrow-right"></i>انتقال به زیرنویس بعد</button><button data-act="move-prev"><i data-icon="arrow-left"></i>انتقال به زیرنویس قبل</button></div></section>
+</aside></section>
+<section class="timeline glass" aria-label="تایم‌لاین"><div class="tracks" id="tracks"><div class="ruler" id="ruler"></div><div id="clips"></div><canvas id="wave" aria-label="موج صوتی"></canvas><div id="cursor" role="slider" tabindex="0" aria-label="موقعیت پخش" aria-valuemin="0"></div></div>
+<footer class="timeline-tools toolbar"><div class="tools-left"><button class="pill" data-act="project"><i data-icon="film"></i>تنظیمات پروژه</button><button class="pill" data-act="engine"><i data-icon="cpu"></i>رونویسی محلی با CPU<i data-icon="chevron-down"></i></button></div><div class="transport"><button data-act="prev" title="زیرنویس قبلی" data-icon="skip-back"></button><button class="round accent" data-act="play" title="پخش یا مکث" data-icon="play"></button><button data-act="next" title="زیرنویس بعدی" data-icon="skip-forward"></button></div><div class="clock"></div><div class="vol"><button data-act="mute" title="قطع یا وصل صدا" data-icon="volume-2"></button><input type="range" class="volume" aria-label="بلندی صدای تایم‌لاین" min="0" max="1" step=".01" value=".8"></div><button data-act="full" title="تمام‌صفحه" data-icon="maximize"></button></footer></section>
+</main><dialog id="dialog" dir="rtl"><div class="dialog-head"><h2 id="dialogTitle"></h2><button data-act="dismiss" title="بستن" data-icon="x"></button></div><div id="dialogBody"></div></dialog><div id="toast" role="status" dir="rtl" hidden></div>
+<input type="file" id="mediaFile" accept="audio/*,video/*,.mkv,.mov" hidden><input type="file" id="srtFile" accept=".srt" hidden><input type="file" id="projectFile" accept=".bitcap,.json" hidden>
+<script src="assets/icons.js"></script><script src="assets/demo.js"></script><script src="core.js"></script><script src="editor.js"></script></body></html>

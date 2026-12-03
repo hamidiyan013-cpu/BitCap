@@ -1,0 +1,48 @@
+name: Build and check the Windows editor
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'editor/**'
+      - 'windows/**'
+      - 'tests/editor.test.cjs'
+      - '.github/workflows/windows-editor.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run caption tests
+        run: |
+          node --test tests/editor.test.cjs
+          python -m unittest discover -s tests
+      - name: Build the offline editor
+        run: python windows/package.py dist/BitCap.html
+      - name: Compile the per-user installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $compiler windows/BitCap.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install and open the packaged page in Edge
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'BitCap Test'
+          $proc = Start-Process dist/BitCap-Setup.exe -ArgumentList '/VERYSILENT','/NORESTART',("/DIR=`"$target`"") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Setup exited with $($proc.ExitCode)" }
+          $page = Join-Path $target 'BitCap.html'
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          $uri = ([uri]$page).AbsoluteUri
+          $dom = & $edge --headless --disable-gpu --no-first-run "--user-data-dir=$env:RUNNER_TEMP\BitCapEdge" --dump-dom $uri 2>$null | Out-String
+          if ($dom -notmatch 'class="word chosen"') { throw 'Editor did not initialize in Edge' }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'BitCap\BitCap.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Start menu shortcut missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitCap-Windows
+          path: |
+            dist/BitCap-Setup.exe
+            windows/Guide-FA.html

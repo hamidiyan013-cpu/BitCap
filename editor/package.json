@@ -1,0 +1,1 @@
+{"name":"bitcap-editor","private":true,"scripts":{"dev":"node preview.cjs","test":"node --test ../tests/editor.test.cjs"}}
