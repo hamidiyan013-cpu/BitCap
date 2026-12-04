@@ -24,6 +24,15 @@ internal sealed partial class EditorWindow
                 await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
             var script = @"(() => {
               const pick = s => document.querySelector(s);
+              const undoFa=()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ظ',code:'KeyZ',ctrlKey:true,bubbles:true}));
+              const setting=name=>{pick('[data-act=project]').click();Array.from(document.querySelectorAll('dialog button')).find(x=>x.textContent===name).click()};
+              if(getComputedStyle(pick('#ruler')).userSelect!=='none'||getComputedStyle(pick('#tracks')).cursor!=='default')return false;
+              setting('طول زیرنویس');pick('dialog select').value=2;pick('#dialogBody button').click();
+              if(document.querySelectorAll('.num').length<=4)return false;
+              undoFa();if(document.querySelectorAll('.num').length!==4)return false;
+              setting('فونت و ظاهر زیرنویس');const font=pick('dialog select');font.value='Tahoma';font.onchange();pick('dialog').close();
+              if(pick('#overlay').style.fontFamily!=='Tahoma')return false;
+              undoFa();
               pick('.generate').click(); if(pick('dialog select').options.length!==7)return false;pick('dialog').close();
               const z=pick('.timeline-tools input');z.value=2;z.oninput();if(pick('#tracks').clientWidth<1.9*pick('.viewport').clientWidth)return false;z.value=1;z.oninput();
               if (pick('.window-tools').hidden || !pick('.poster').naturalWidth) return false;

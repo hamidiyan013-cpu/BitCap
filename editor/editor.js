@@ -359,6 +359,7 @@
     }
   }
   function render() {
+    $("#overlay").style.fontFamily=project.font||"";
     total = duration();
     $(".project-name").textContent = project.title;
     document.title = project.title + " • BitCap";
@@ -568,6 +569,7 @@
   function projectPanel() {
     const b = dialogOpen("تنظیمات پروژه");
     if(desktop)b.append(actionButton("مشاهده و ذخیره گزارش خطا",()=>desktop.postMessage("logs")));
+    b.append(actionButton("طول زیرنویس",lengthPanel),actionButton("فونت و ظاهر زیرنویس",appearance));
     const title = field(b, "نام پروژه", project.title);
     b.append(actionButton("ثبت نام پروژه", () => {
       if (!title.value.trim()) return error(b, "نام پروژه را بنویسید.");
@@ -677,8 +679,39 @@
       notify(e.message);
     }
   }
+  function limitSelect(b){
+    const label=make("label",null,"حداکثر کلمه در هر زیرنویس "),n=make("select");
+    for(let i=1;i<=20;i++)n.add(new Option(i.toLocaleString("fa"),i));
+    n.value=project.limit||6;label.append(n);b.append(label);return n;
+  }
+  function shorten(cues,n){
+    return C.normalize({version:1,cues:cues.flatMap(c=>{
+      const w=c.words,out=[];let a=c.cue_start,i=0;
+      while(i<w.length){
+        let j=Math.min(i+n,w.length);
+        while(j<w.length&&j>i+1&&["که","از","به","برای","و"].includes(w[j-1].text))j--;
+        const b=j===w.length?c.cue_end:w[j].start??w[j-1].end??Math.round(1000*(c.cue_start+(c.cue_end-c.cue_start)*j/w.length))/1000;
+        if(b<=a||b>c.cue_end||(j<w.length&&w[j-1].end>b))throw Error("زمان این ردیف برای تقسیم مناسب نیست.");
+        out.push({words:w.slice(i,j),cue_start:a,cue_end:b});a=b;i=j;
+      }return out;
+    })});
+  }
+  function lengthPanel(){
+    const b=dialogOpen("طول زیرنویس"),n=limitSelect(b);
+    b.append(make("p",null,"ردیف‌های بلند تقسیم می‌شوند. ردیف‌های کوتاه ادغام نمی‌شوند. زمان مرزها در SRT تقریبی است."),actionButton("اعمال روی پروژه",()=>{
+      try{
+        const cues=shorten(project.cues,+n.value);
+        history();project.limit=+n.value;project.cues=cues;selected=cues.length?Math.max(0,activeCue(time)):-1;word=0;render();dialog.close();
+      }catch(e){error(b,e.message)}
+    }));
+  }
+  const fonts=["BitArabic","Tahoma","Segoe UI","Arial","Times New Roman"];
   function appearance() {
     const b = dialogOpen("ظاهر زیرنویس");
+    const label=make("label",null,"فونت زیرنویس "),font=make("select");
+    fonts.forEach((f,i)=>font.add(new Option(i?f:"پیش‌فرض",f)));
+    font.value=project.font||fonts[0];label.append(font);b.append(label);
+    font.onchange=()=>{history();project.font=font.value;render()};
     for (const [id, name] of [["glass", "شیشه‌ای تیره"], ["plain", "متن سفید با سایه"], ["violet", "شیشه‌ای بنفش"]]) b.append(actionButton(name, () => {
       history();
       project.style = id;
@@ -736,13 +769,14 @@
       const ready=installed.includes(models.value);
       device.disabled=busy||models.selectedIndex<2;
       if(models.selectedIndex<2)device.value="cpu";
-      models.disabled=busy; install.disabled=busy||ready;remove.disabled=busy||!ready;
+      limit.disabled=models.disabled=busy; install.disabled=busy||ready;remove.disabled=busy||!ready;
       run.disabled=busy||!speechFile;run.textContent=ready?"ساخت زیرنویس":"دانلود و ساخت زیرنویس";
       cancel.hidden=bar.hidden=!busy;
       install.textContent=ready?"مدل نصب شده":"دانلود مدل";
     };
     models.onchange=refresh;
     b.append(models,device,make("p",null,"حجم مدل تقریبی است. بار اول موتور هم دانلود می‌شود. برای سیستم معمولی Vosk سبک را انتخاب کنید. CUDA به کتابخانه‌های سازگار نیاز دارد."),install,remove,run,bar,msg,cancel);
+    const limit=limitSelect(b);
     if(!speechFile)msg.textContent="برای شروع، فایل ویدئو یا صدا را باز کنید.";
     const dlg=$("#dialog"), close=dlg.close.bind(dlg);
     dlg.close=()=>{if(!busy)close()};
@@ -755,9 +789,9 @@
       msg.textContent=d.error||"انجام شد";
       if(d.done||d.error&&speechFile) {if(d.done)desktop.postMessage("speech|list")}
       if(d.result)try{
-        const cues=C.normalize(JSON.parse(d.result));
+        const cues=shorten(C.normalize(JSON.parse(d.result)),+limit.value);
         if(!cues.length)throw Error("گفتاری شناسایی نشد.");
-        history();project.cues=cues;selected=word=0;render();select(0);close();
+        history();project.limit=+limit.value;project.cues=cues;selected=word=0;render();select(0);close();
       }catch(e){desktop.postMessage("RESULT");msg.textContent=e.message}
     };
     desktop.addEventListener("message",receive);
@@ -872,9 +906,9 @@
     }
   };
   document.addEventListener("keydown", e => {
-    if (dialog.open || e.target.matches("input,textarea,select")) return;
+    if (dialog.open || e.target.matches("input:not([type=range]),textarea,select")) return;
     const ctrl = e.ctrlKey || e.metaKey,
-      k = e.key.toLowerCase();
+      k = ctrl && /^Key[ZYSO]$/.test(e.code) ? e.code.slice(-1).toLowerCase() : e.key.toLowerCase();
     if (ctrl && ["s", "z", "y", "o"].includes(k)) {
       e.preventDefault();
       if (k === "s") saveProject();
@@ -918,7 +952,7 @@
           demo: false,
           media: "",
           duration: 0,
-          style: project.style,
+          font:project.font,limit:project.limit,style: project.style,
           cues
         };
         dirty = true;
@@ -950,6 +984,7 @@
         media: String(data.media || ""),
         duration: typeof data.duration === "number" && Number.isFinite(data.duration) ? Math.max(0, data.duration) : 0,
         demo: data.demo === true,
+        font: fonts.includes(data.font)?data.font:"", limit:Number.isInteger(data.limit)&&data.limit>=1&&data.limit<=20?data.limit:6,
         style: ["glass", "plain", "violet"].includes(data.style) ? data.style : "glass",
         cues
       };

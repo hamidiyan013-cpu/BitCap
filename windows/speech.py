@@ -16,8 +16,36 @@ if not dest.exists():
             with zipfile.ZipFile(archive) as z: z.extractall(temp)
             if not (stage/'am/final.mdl').exists(): raise ValueError('Incomplete model')
         else:
-            from faster_whisper.utils import download_model
-            download_model(model,output_dir=str(stage))
+            import os,time,hashlib
+            os.environ['HF_HUB_DISABLE_XET']='1'
+            os.environ['HF_HUB_DOWNLOAD_TIMEOUT']='60'
+            stage.mkdir()
+            repo='Systran/faster-whisper-'+model
+            try:
+                with urllib.request.urlopen('https://huggingface.co/api/models/'+repo+'?blobs=true',timeout=40) as r: meta=json.load(r)
+                for item in meta['siblings']:
+                    name=item['rfilename']
+                    if name not in ('model.bin','tokenizer.json','config.json','vocabulary.txt','vocabulary.json','preprocessor_config.json'): continue
+                    url='https://huggingface.co/'+repo+'/resolve/'+meta['sha']+'/'+name
+                    for attempt in range(3):
+                        try:
+                            digest=hashlib.sha256()
+                            with urllib.request.urlopen(url,timeout=60) as response,(stage/name).open('wb') as file:
+                                while block:=response.read(1048576):
+                                    file.write(block);digest.update(block)
+                                    status(f"{name} · {file.tell()*100//item['size']}%")
+                                if file.tell()!=item['size'] or ('lfs' in item and digest.hexdigest()!=item['lfs']['sha256']): raise IOError('Incomplete download')
+                            break
+                        except OSError:
+                            if attempt==2: raise
+                            time.sleep(1+attempt)
+            except Exception:
+                status('تلاش مجدد با ابزار دانلود Hugging Face')
+                shutil.rmtree(stage)
+                from faster_whisper.utils import download_model
+                download_model(model,output_dir=str(stage))
+            for name in ('tokenizer.json','config.json'):
+                json.loads((stage/name).read_text(encoding='utf8'))
             if not (stage/'model.bin').exists(): raise ValueError('Incomplete model')
         stage.rename(dest)
 if action=='install': sys.exit()
@@ -47,7 +75,7 @@ else:
         status(f'{int(1600000*s.end/len(audio))}%')
 groups=[]
 for w in words:
-    if not groups or w['start']-groups[-1][-1]['end']>.55 or re.search('[.!؟]$',groups[-1][-1]['text']) or (len(groups[-1])>=6 and groups[-1][-1]['text'] not in ('از','به','که','برای','و')):
+    if not groups or w['start']-groups[-1][-1]['end']>.55 or re.search('[.!؟]$',groups[-1][-1]['text']):
         groups.append([])
     groups[-1].append(w)
 status(dict(version=1,cues=[dict(words=g,cue_start=g[0]['start'],cue_end=g[-1]['end']) for g in groups]))

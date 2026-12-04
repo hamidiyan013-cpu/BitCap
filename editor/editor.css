@@ -1074,3 +1074,5 @@ body{background:radial-gradient(ellipse at 65% 5%,#493353,#201a29 60%,#17151d)!i
 .generate,dialog select{background:#70469b;color:white;border:1px solid #c496ed66;border-radius:12px;padding:7px 13px;font:inherit}
 .panel-title{flex-wrap:wrap}.panel-title .generate{font-size:14px;white-space:nowrap}
 dialog select{background:#34293f;margin:4px}dialog progress{width:100%}dialog p{overflow-wrap:anywhere}
+
+.timeline,.timeline *,.rail,.titlebar,.inspector{user-select:none;-webkit-user-select:none}.tracks,.tracks *{cursor:default!important}.tracks button,.tracks button *{cursor:pointer!important}#cursor{cursor:ew-resize!important}textarea,input[type=text]{user-select:text}
