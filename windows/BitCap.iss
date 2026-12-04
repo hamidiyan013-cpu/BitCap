@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId=BitCap.CaptionEditor
 AppName=BitCap
-AppVersion=0.3.0
+AppVersion=1.0.0
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DefaultDirName={localappdata}\Programs\BitCap

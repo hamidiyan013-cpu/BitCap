@@ -1066,3 +1066,11 @@ button:disabled { color: #aaa2b6; opacity: .48; }
   .word-actions p { margin: 5px 0; }
   .word-actions .transfer-buttons button { min-height: 38px; }
 }
+.viewport{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-color:#ac84cb #211a2a;scrollbar-width:thin}
+.viewport .tracks{height:100%}
+.timeline-tools .vol{display:flex!important;gap:8px}.timeline-tools input{width:clamp(65px,10vw,160px)}
+body{background:radial-gradient(ellipse at 65% 5%,#493353,#201a29 60%,#17151d)!important}
+.glass{background:linear-gradient(145deg,#413448ba,#201b29da)!important;border-color:#dfc6ff29!important}
+.generate,dialog select{background:#70469b;color:white;border:1px solid #c496ed66;border-radius:12px;padding:7px 13px;font:inherit}
+.panel-title{flex-wrap:wrap}.panel-title .generate{font-size:14px;white-space:nowrap}
+dialog select{background:#34293f;margin:4px}dialog progress{width:100%}dialog p{overflow-wrap:anywhere}

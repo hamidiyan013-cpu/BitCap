@@ -324,7 +324,7 @@
   function drawWave() {
     const canvas = $("#wave"),
       rect = canvas.getBoundingClientRect(),
-      scale = Math.min(devicePixelRatio || 1, 2);
+      scale = Math.min(devicePixelRatio || 1, 2, 15000/rect.width);
     canvas.width = Math.max(1, Math.round(rect.width * scale));
     canvas.height = Math.max(1, Math.round(rect.height * scale));
     const ctx = canvas.getContext("2d"),
@@ -441,7 +441,7 @@
     pause();
     updateTime();
   };
-  function dropMedia() {
+  function dropMedia() { speechFile=null;
     mediaVersion++;
     pause();
     video.onloadedmetadata = null;
@@ -520,7 +520,7 @@
       if (!event.target.closest("button")) desktop.postMessage("maximize");
     };
     desktop.addEventListener("message", event => {
-      if (!pendingSave) return;
+      if (!pendingSave || typeof event.data !== "string") return;
       if (event.data === "saved") {
         if (pendingSave.name.endsWith(".bitcap") && JSON.stringify(project,null,2) === pendingSave.data) dirty = false;
         notify("فایل ذخیره شد.");
@@ -707,10 +707,68 @@
       if (!desktop) notify("خروجی SRT برای ذخیره آماده شد.");
     }, "download"), actionButton("ذخیرهٔ پروژهٔ قابل ویرایش", saveProject, "save"));
   }
+  let speechFile;
   function engines() {
-    const b = dialogOpen("رونویسی محلی");
-    b.append(make("p", "notice", "در این نسخهٔ ادیتور می‌توانید فایل SRT یا پروژهٔ زمان‌دار BitCap را وارد کنید. مدل گفتار همراه بسته نصب نمی‌شود."), make("p", null, "پروژه‌های ساخته‌شده با Vosk یا Whisper در نسخهٔ پایتون، زمان هر کلمه را همراه خود دارند."), actionButton("باز کردن پروژهٔ زمان‌دار", () => pick("projectFile"), "folder-open"), actionButton("وارد کردن SRT", () => pick("srtFile"), "file-text"));
+    const b=dialogOpen("ساخت زیرنویس فارسی");
+    if(!desktop){b.append("این قابلیت در برنامهٔ نصب‌شده ویندوز فعال است.");return}
+    const models=make("select"), device=make("select"), msg=make("p","notice"), bar=make("progress");
+    const names=["vosk-model-small-fa-0.42","vosk-model-fa-0.42","tiny","base","small","medium","large-v3"];
+    names.forEach((n,i)=>models.add(new Option((i<2?["Vosk سبک","Vosk کامل"][i]:"Whisper "+n)+" · "+[53,1600,75,145,485,1530,3100][i]+" MB",n)));
+    models.value=localStorage.modelChoice||names[0];
+    device.add(new Option("پردازنده · CPU","cpu"));device.add(new Option("NVIDIA · CUDA","cuda"));
+    let installed=[],busy=false;
+    const send=a=>{
+      if(a==="delete"&&!confirm("مدل انتخابی حذف شود؟"))return;
+      if(a==="run"&&project.cues.length&&!confirm("پس از موفقیت، زیرنویس‌های فعلی جایگزین شوند؟"))return;
+      pause();busy=true;refresh();
+      msg.textContent="در حال آماده‌سازی موتور و مدل…";
+      const request=["speech",a,models.value,device.value].join("|");
+      try{
+        if(a==="run")desktop.postMessageWithAdditionalObjects(request,[speechFile]);
+        else desktop.postMessage(request);
+      }catch(e){busy=false;refresh();msg.textContent=e.message}
+    };
+    const install=actionButton("دانلود مدل",()=>send("install")),run=actionButton("شروع",()=>send("run")),remove=actionButton("حذف مدل",()=>send("delete")),cancel=actionButton("لغو عملیات",()=>desktop.postMessage("speech|cancel"));
+    const refresh=()=>{
+      localStorage.modelChoice=models.value;
+      const ready=installed.includes(models.value);
+      device.disabled=busy||models.selectedIndex<2;
+      if(models.selectedIndex<2)device.value="cpu";
+      models.disabled=busy; install.disabled=busy||ready;remove.disabled=busy||!ready;
+      run.disabled=busy||!speechFile;run.textContent=ready?"ساخت زیرنویس":"دانلود و ساخت زیرنویس";
+      cancel.hidden=bar.hidden=!busy;
+      install.textContent=ready?"مدل نصب شده":"دانلود مدل";
+    };
+    models.onchange=refresh;
+    b.append(models,device,make("p",null,"حجم مدل تقریبی است. بار اول موتور هم دانلود می‌شود. برای سیستم معمولی Vosk سبک را انتخاب کنید. CUDA به کتابخانه‌های سازگار نیاز دارد."),install,remove,run,bar,msg,cancel);
+    if(!speechFile)msg.textContent="برای شروع، فایل ویدئو یا صدا را باز کنید.";
+    const dlg=$("#dialog"), close=dlg.close.bind(dlg);
+    dlg.close=()=>{if(!busy)close()};
+    dlg.oncancel=e=>{if(busy)e.preventDefault()};
+    const receive=({data:d})=>{
+      if(typeof d!=="object"||!d)return;
+      if(d.models){installed=d.models;refresh();return}
+      if(d.progress){msg.textContent=d.progress;return}
+      busy=false;refresh();
+      msg.textContent=d.error||"انجام شد";
+      if(d.done||d.error&&speechFile) {if(d.done)desktop.postMessage("speech|list")}
+      if(d.result)try{
+        const cues=C.normalize(JSON.parse(d.result));
+        if(!cues.length)throw Error("گفتاری شناسایی نشد.");
+        history();project.cues=cues;selected=word=0;render();select(0);close();
+      }catch(e){msg.textContent=e.message}
+    };
+    desktop.addEventListener("message",receive);
+    dlg.addEventListener("close",()=>{delete dlg.close;dlg.oncancel=null;desktop.removeEventListener("message",receive)},{once:true});
+    refresh();desktop.postMessage("speech|list");
   }
+  const tracks = $("#tracks");
+  const viewport=make("div","viewport"),zoom=make("input");
+  tracks.before(viewport);viewport.append(tracks);
+  zoom.type="range";zoom.min=1;zoom.max=6;zoom.step=.1;zoom.value=1;
+  zoom.title="بزرگ‌نمایی زمانی";zoom.setAttribute("aria-label",zoom.title);
+  $(".timeline-tools .vol").replaceChildren("−",zoom,"+");
+  zoom.oninput=()=>{tracks.style.width=100*zoom.value+"%";ruler();drawWave();viewport.scrollLeft=tracks.clientWidth*time/total-viewport.clientWidth/2};
   function fullscreen(el) {
     (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen())?.catch(() => notify("نمایش تمام‌صفحه در این پنجره ممکن نیست."));
   }
@@ -792,7 +850,6 @@
     muted = false;
     syncPlayback();
   });
-  const tracks = $("#tracks");
   function scrub(e) {
     const r = $("#ruler").getBoundingClientRect();
     seek((e.clientX - r.left) / r.width * total);
@@ -986,7 +1043,7 @@
     dirty = true;
     mediaPending = true;
     const version = mediaVersion;
-    mediaUrl = URL.createObjectURL(f);
+    speechFile=f; mediaUrl = URL.createObjectURL(f);
     video.onloadedmetadata = () => {
       if (version !== mediaVersion) return;
       mediaPending = false;

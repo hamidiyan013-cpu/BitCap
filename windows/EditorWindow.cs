@@ -65,6 +65,7 @@ internal sealed partial class EditorWindow : Form
             var env = await CoreWebView2Environment.CreateAsync(null, profile);
             await view.EnsureCoreWebView2Async(env);
             var core = view.CoreWebView2;
+            FormClosed += (sender2,args2) => CancelSpeech();
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             core.NavigationStarting += (s, e) => e.Cancel = !page.Equals(new Uri(e.Uri));
@@ -72,6 +73,7 @@ internal sealed partial class EditorWindow : Form
             core.WebMessageReceived += (s, e) => {
                 if (!page.Equals(new Uri(e.Source))) return;
                 string request = e.TryGetWebMessageAsString();
+                if(request.StartsWith("speech|")) { Speech(request, e); return; }
                 BeginInvoke(new Action(() => HandleRequest(request)));
             };
             core.ContainsFullScreenElementChanged += (s, e) => SetFullScreen(core.ContainsFullScreenElement);
