@@ -50,4 +50,4 @@ for w in words:
     if not groups or w['start']-groups[-1][-1]['end']>.55 or re.search('[.!؟]$',groups[-1][-1]['text']) or (len(groups[-1])>=6 and groups[-1][-1]['text'] not in ('از','به','که','برای','و')):
         groups.append([])
     groups[-1].append(w)
-status(dict(cues=[dict(words=g,cue_start=g[0]['start'],cue_end=g[-1]['end']) for g in groups]))
+status(dict(version=1,cues=[dict(words=g,cue_start=g[0]['start'],cue_end=g[-1]['end']) for g in groups]))

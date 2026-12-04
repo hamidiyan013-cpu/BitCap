@@ -12,5 +12,5 @@
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>
   <ItemGroup><None Update="speech.py" CopyToOutputDirectory="Always"/></ItemGroup>
-  <Target Name="Bootstrap" AfterTargets="Publish"><DownloadFile SourceUrl="https://github.com/astral-sh/uv/releases/download/0.8.22/uv-x86_64-pc-windows-msvc.zip" DestinationFolder="obj" DestinationFileName="uv.zip"/><Unzip SourceFiles="obj/uv.zip" DestinationFolder="$(PublishDir)"/></Target>
+  <Target Name="Bootstrap" AfterTargets="Publish"><DownloadFile SourceUrl="https://github.com/astral-sh/uv/releases/download/0.8.22/uv-x86_64-pc-windows-msvc.zip" DestinationFolder="obj" DestinationFileName="uv.zip"/><Unzip SourceFiles="obj/uv.zip" DestinationFolder="$(PublishDir)"/><Exec Command="python check.py &quot;$(PublishDir).&quot;" ContinueOnError="WarnAndContinue"/></Target>
 </Project>
