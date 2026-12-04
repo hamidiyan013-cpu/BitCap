@@ -20,6 +20,8 @@ internal sealed partial class EditorWindow
                 await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
             var script = @"(() => {
               const pick = s => document.querySelector(s);
+              pick('.generate').click(); if(pick('dialog select').options.length!==7)return false;pick('dialog').close();
+              const z=pick('.timeline-tools input');z.value=2;z.oninput();if(pick('#tracks').clientWidth<1.9*pick('.viewport').clientWidth)return false;z.value=1;z.oninput();
               if (pick('.window-tools').hidden || !pick('.poster').naturalWidth) return false;
               pick('.selected .word').click();
               pick('[data-act=move-prev]').click();

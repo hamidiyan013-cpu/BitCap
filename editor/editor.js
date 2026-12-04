@@ -137,6 +137,7 @@
     return project.cues.findIndex(c => t >= c.cue_start && t < c.cue_end);
   }
   function updateTime() {
+    if (zoom.value>1){const x=tracks.clientWidth*time/total;if(x<viewport.scrollLeft||x>viewport.scrollLeft+viewport.clientWidth)viewport.scrollLeft=x-viewport.clientWidth/2;}
     const active = activeCue(time);
     const overlay = $("#overlay");
     overlay.textContent = showCC && active >= 0 ? C.plain(project.cues[active]) : "";
