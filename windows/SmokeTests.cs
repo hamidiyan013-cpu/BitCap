@@ -16,6 +16,10 @@ internal sealed partial class EditorWindow
             view.Size = new Size(1672, 941);
             await Task.Delay(700);
             var core = view.CoreWebView2;
+            Record("TEST",new Exception("PRIVATE_SENTINEL"));
+            await core.ExecuteScriptAsync("dispatchEvent(new ErrorEvent('error',{lineno:765,message:'PRIVATE_SENTINEL'}))");
+            for(int k=0;k<50&&!Report().Contains("UI:765");k++)await Task.Delay(100);
+            if(!Report().Contains("UI:765")||!Report().Contains("TEST Exception")||Report().Contains("PRIVATE_SENTINEL"))throw new Exception("Diagnostics failed");
             using (var file = File.Create(Path.Combine(testOutput, "BitCap-Editor.png")))
                 await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
             var script = @"(() => {

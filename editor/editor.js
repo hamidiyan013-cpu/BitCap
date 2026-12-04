@@ -433,7 +433,7 @@
       syncPlayback();
       lastFrame = performance.now();
       raf = requestAnimationFrame(frame);
-    } catch {
+    } catch { desktop?.postMessage("PLAY");
       notify("پخش این فایل ممکن نیست. فایل MP4 یا WebM دیگری را امتحان کنید.");
     }
   }
@@ -567,6 +567,7 @@
   }
   function projectPanel() {
     const b = dialogOpen("تنظیمات پروژه");
+    if(desktop)b.append(actionButton("مشاهده و ذخیره گزارش خطا",()=>desktop.postMessage("logs")));
     const title = field(b, "نام پروژه", project.title);
     b.append(actionButton("ثبت نام پروژه", () => {
       if (!title.value.trim()) return error(b, "نام پروژه را بنویسید.");
@@ -634,7 +635,7 @@
       const t = C.boundary(c, word, 1);
       if (t == null) manualBoundary(c, split);else try {
         split(t);
-      } catch (e) {
+      } catch (e) { desktop?.postMessage("EDIT");
         error(b, e.message);
       }
     }, "scissors"), actionButton("افزودن زیرنویس جدید", () => openEdit(true), "plus"));
@@ -646,7 +647,7 @@
     b.append(actionButton("ثبت مرز", () => {
       try {
         fn(t.valueAsNumber);
-      } catch (e) {
+      } catch (e) { desktop?.postMessage("EDIT");
         error(b, e.message);
       }
     }));
@@ -672,7 +673,7 @@
     if (!entire && C.boundary(c, word, step) == null) return manualBoundary(c, apply);
     try {
       apply(null);
-    } catch (e) {
+    } catch (e) { desktop?.postMessage("EDIT");
       notify(e.message);
     }
   }
@@ -727,7 +728,7 @@
       try{
         if(a==="run")desktop.postMessageWithAdditionalObjects(request,[speechFile]);
         else desktop.postMessage(request);
-      }catch(e){busy=false;refresh();msg.textContent=e.message}
+      }catch(e){desktop.postMessage("BRIDGE");busy=false;refresh();msg.textContent=e.message}
     };
     const install=actionButton("دانلود مدل",()=>send("install")),run=actionButton("شروع",()=>send("run")),remove=actionButton("حذف مدل",()=>send("delete")),cancel=actionButton("لغو عملیات",()=>desktop.postMessage("speech|cancel"));
     const refresh=()=>{
@@ -757,7 +758,7 @@
         const cues=C.normalize(JSON.parse(d.result));
         if(!cues.length)throw Error("گفتاری شناسایی نشد.");
         history();project.cues=cues;selected=word=0;render();select(0);close();
-      }catch(e){msg.textContent=e.message}
+      }catch(e){desktop.postMessage("RESULT");msg.textContent=e.message}
     };
     desktop.addEventListener("message",receive);
     dlg.addEventListener("close",()=>{delete dlg.close;dlg.oncancel=null;desktop.removeEventListener("message",receive)},{once:true});
@@ -931,7 +932,7 @@
       render();
       seek(time, false);
       notify("زیرنویس وارد شد.");
-    } catch (err) {
+    } catch (err) { desktop?.postMessage("IMPORT");
       notify(err.message);
     }
   };
@@ -961,7 +962,7 @@
       peaks = project.demo ? demoWave : null;
       render();
       notify(project.media ? "پروژه باز شد. از بخش فایل‌ها، رسانه را دوباره متصل کنید." : "پروژه باز شد.");
-    } catch (err) {
+    } catch (err) { desktop?.postMessage("IMPORT");
       notify(err.message);
     }
   };
@@ -988,7 +989,7 @@
       const max = Math.max(.02, ...vals);
       peaks = vals.map(v => Math.min(1, v / max));
       drawWave();
-    } catch {
+    } catch { desktop?.postMessage("WAVE");
       if (mediaVersion === version) notify("رسانه باز شد. موج صوتی برای این قالب در دسترس نیست.");
     } finally {
       if (ctx) await ctx.close();
@@ -1020,6 +1021,7 @@
     const current = project;
     const readable = await canOpenMedia(f);
     if (request !== mediaRequest || current !== project) return;
+    if(!readable) desktop?.postMessage("MEDIA");
     if (!readable) return notify("این فایل باز نشد. یک فایل MP4، WebM یا WAV انتخاب کنید.");
     if (!keep && !replaceConfirm()) return;
     dropMedia();
@@ -1054,7 +1056,7 @@
       seek(time, false);
       if (mediaLength) decodeWave(f, version);
     };
-    video.onerror = () => {
+    video.onerror = () => { desktop?.postMessage("MEDIA:"+(video.error?.code||0));
       if (version !== mediaVersion) return;
       dropMedia();
       render();

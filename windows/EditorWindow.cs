@@ -32,6 +32,7 @@ internal sealed partial class EditorWindow : Form
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         var smoke = args.Length == 2 && args[0] == "--test" ? args[1] : null;
+        SetupLog(smoke);
         Application.Run(new EditorWindow(smoke));
     }
 
@@ -73,6 +74,8 @@ internal sealed partial class EditorWindow : Form
             core.WebMessageReceived += (s, e) => {
                 if (!page.Equals(new Uri(e.Source))) return;
                 string request = e.TryGetWebMessageAsString();
+                if(request=="logs"){BeginInvoke(new Action(ShowReport));return;}
+                if(System.Text.RegularExpressions.Regex.IsMatch(request,@"\A(UI|PROMISE|MEDIA|IMPORT|EDIT|RESULT|BRIDGE|PLAY|WAVE)(:[0-9]{1,7})?\z")){Record(request);return;}
                 if(request.StartsWith("speech|")) { Speech(request, e); return; }
                 BeginInvoke(new Action(() => HandleRequest(request)));
             };
@@ -80,10 +83,13 @@ internal sealed partial class EditorWindow : Form
             core.NavigationCompleted += async (s, e) => {
                 if (testOutput != null) await TestAsync();
             };
+            core.ProcessFailed += (s,e)=>Record("WEBVIEW "+e.ProcessFailedKind);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync("addEventListener('error',e=>chrome.webview.postMessage('UI:'+(e.lineno||0)));addEventListener('unhandledrejection',()=>chrome.webview.postMessage('PROMISE'))");
             core.Navigate(page.AbsoluteUri);
         }
         catch (Exception ex)
         {
+            Record("START",ex);
             if (testOutput != null) FinishTest(ex.ToString());
             else
             {
@@ -147,7 +153,7 @@ internal sealed partial class EditorWindow : Form
                 }
             }
         }
-        catch (Exception ex) { MessageBox.Show(this, "ذخیره انجام نشد.\n" + ex.Message, Text); }
+        catch (Exception ex) { Record("SAVE",ex); MessageBox.Show(this, "ذخیره انجام نشد.\n" + ex.Message, Text); }
         finally
         {
             if (temp != null && File.Exists(temp)) { try { File.Delete(temp); } catch (IOException) { } }

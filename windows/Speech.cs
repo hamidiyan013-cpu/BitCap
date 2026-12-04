@@ -43,9 +43,13 @@ internal sealed partial class EditorWindow {
  await Task.Run(()=>job.WaitForExit());
  var code=job.ExitCode;
  job.Dispose();job=null;
+ if(!cancelled && (code!=0 || (action=="run"&&result==null))){
+ var reason=Array.Find(new[]{"TIMEOUT","SSL","CONNECTION","NO SPACE","CUDA","CUDNN","MEMORY","INVALIDDATA","PERMISSION","404","403"},x=>log.IndexOf(x,StringComparison.OrdinalIgnoreCase)>=0);
+ Record("MODEL "+action+" "+p[2]+" "+(p[3]=="cuda"?"cuda":"cpu")+" exit="+code+" "+reason);
+ }
  if(cancelled)Reply(new{error="لغو شد"});
  else if(code!=0 || (action=="run" && result==null))Reply(new{error="اینترنت، فضای دیسک و انتخاب CPU را بررسی کنید. "+log.Substring(Math.Max(0,log.Length-350))});
  else Reply(new{done=true,result});
- }catch(Exception ex){Reply(new{error=ex.Message});}
+ }catch(Exception ex){Record("MODEL_HOST",ex);Reply(new{error=ex.Message});}
  }
 }
