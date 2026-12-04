@@ -74,6 +74,7 @@ internal sealed partial class EditorWindow : Form
             core.WebMessageReceived += (s, e) => {
                 if (!page.Equals(new Uri(e.Source))) return;
                 string request = e.TryGetWebMessageAsString();
+                if(request.StartsWith("burn|")){Burn(request.Substring(5),e);return;}
                 if(request=="logs"){BeginInvoke(new Action(ShowReport));return;}
                 if(System.Text.RegularExpressions.Regex.IsMatch(request,@"\A(UI|PROMISE|MEDIA|IMPORT|EDIT|RESULT|BRIDGE|PLAY|WAVE)(:[0-9]{1,7})?\z")){Record(request);return;}
                 if(request.StartsWith("speech|")) { Speech(request, e); return; }
@@ -163,6 +164,7 @@ internal sealed partial class EditorWindow : Form
 
     async void CheckEdits(object sender, FormClosingEventArgs e)
     {
+        if(burning){e.Cancel=true;MessageBox.Show("ابتدا خروجی ویدئو را لغو کنید یا منتظر پایان آن بمانید.");return;}
         if (canClose || view.CoreWebView2 == null) return;
         e.Cancel = true;
         if (checkingClose) return;

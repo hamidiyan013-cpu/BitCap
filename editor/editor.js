@@ -735,6 +735,31 @@
   }
   function exportPanel() {
     const b = dialogOpen("خروجی گرفتن");
+    b.append(actionButton("ویدئو با زیرنویس چسبیده (MP4)",()=>{
+      if(!desktop||!speechFile||!video.videoWidth)return error(b,"در نسخه ویندوز، ویدئوی اصلی را باز یا به پروژه پیوند دهید.");
+      if(!project.cues.length)return error(b,"ابتدا زیرنویس بسازید یا وارد کنید.");
+      const rows=project.cues.map(c=>[c.cue_start,c.cue_end,C.plain(c)]);
+      const bad=rows.findIndex(([a,z],i)=>z>video.duration+.05||a>=video.duration||z-a<.01||(i&&a<rows[i-1][1]));
+      if(bad>=0)return error(b,"زمان یا هم‌پوشانی ردیف "+(bad+1)+" را بررسی کنید.");
+      const bar=make("progress"),msg=make("p",null,"آماده‌سازی ابزار خروجی…");
+      const stop=actionButton("لغو خروجی",()=>desktop.postMessage("speech|cancel"));
+      b.replaceChildren(msg,bar,stop);
+      dialog.close=()=>{};dialog.oncancel=e=>e.preventDefault();
+      const finish=text=>{
+        desktop.removeEventListener("message",receive);delete dialog.close;dialog.oncancel=null;
+        b.replaceChildren(make("p",null,text),actionButton("بازگشت",exportPanel));
+      };
+      const receive=({data:d})=>{
+        if(d?.burn)finish(d.burn);
+        else if(Number.isFinite(d?.seconds)){
+          bar.value=Math.max(0,Math.min(.99,d.seconds/video.duration));
+          msg.textContent="ساخت ویدئو · "+Math.floor(bar.value*100)+"٪";
+        }
+      };
+      desktop.addEventListener("message",receive);
+      try{desktop.postMessageWithAdditionalObjects("burn|"+JSON.stringify({rows,font:project.font,style:project.style,w:video.videoWidth,h:video.videoHeight}),[speechFile])}
+      catch{desktop.postMessage("BRIDGE");finish("ارتباط با ابزار خروجی برقرار نشد.")}
+    },"film"),make("p",null,"بار اول ابزار رندر دانلود می‌شود. زیرنویس دائمی است و ظاهر کادر ممکن است کمی با پیش‌نمایش فرق کند."));
     b.append(actionButton("ذخیرهٔ زیرنویس SRT", () => {
       if (!project.cues.length) return error(b, "هنوز زیرنویسی ندارید.");
       saveBlob(filename() + ".srt", "\uFEFF" + C.srt(project.cues), "application/x-subrip;charset=utf-8");
