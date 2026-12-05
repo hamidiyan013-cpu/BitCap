@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(bitcap)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+add_subdirectory(whisper)
+add_library(bitcap SHARED bridge.cpp)
+target_link_libraries(bitcap whisper log android)

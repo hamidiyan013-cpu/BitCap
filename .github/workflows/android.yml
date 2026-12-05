@@ -19,6 +19,7 @@ jobs:
       - run: |
           node --test tests/editor.test.cjs
           git clone --depth 1 --branch v1.7.6 https://github.com/ggml-org/whisper.cpp android/whisper
+          pip install pillow fonttools
           python android/prepare.py
           gradle -p android assembleRelease
           mkdir out

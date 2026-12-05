@@ -1,0 +1,9 @@
+html,body{min-width:0!important;height:auto!important;overflow:auto!important}
+body,main,.workspace{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;gap:7px!important;padding:4px!important}
+.titlebar{position:sticky;top:0;z-index:5;background:#241c30!important;height:auto!important;min-height:54px;overflow:auto;padding:5px!important}
+.window-tools,.brand,.rail,.player .vol,.player input,.timeline-tools .transport,.timeline-tools .clock{display:none!important}
+.head-actions,.tools-left{display:flex!important;gap:4px!important}.open-media{display:flex!important}
+.viewer{height:34vh!important;min-height:220px}.inspector{height:390px!important}.timeline{height:235px!important}
+.player,.timeline-tools,.head-actions{display:flex!important;justify-content:space-between!important;overflow-x:auto;gap:4px!important}
+button{flex-shrink:0}.word{touch-action:none;padding:4px!important}.cue{min-height:62px}.word-actions{padding:5px!important}
+dialog{max-width:94vw;max-height:85vh;overflow:auto}#overlay{font-size:15px}
