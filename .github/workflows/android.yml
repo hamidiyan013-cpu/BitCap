@@ -29,3 +29,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           path: out/*
+
+      - name: Prepare emulator smoke test
+        run: |
+          sudo chmod 666 /dev/kvm
+          keytool -genkeypair -keystore /tmp/test.jks -storepass android -keypass android -alias test -keyalg RSA -dname CN=Test
+          java -jar out/apksigner.jar sign --ks /tmp/test.jks --ks-pass pass:android --out /tmp/test.apk out/app.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 8
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install /tmp/test.apk
+            adb shell am start -W ir.bitcap.mobile/.Main
+            sleep 8
+            adb shell pidof ir.bitcap.mobile
+            adb exec-out screencap -p > phone.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone
+          path: phone.png

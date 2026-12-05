@@ -27,7 +27,7 @@ public class Main extends Activity {
  dir=new File(getCacheDir(),"work");clean(dir);dir.mkdirs();input=new File(dir,"source");output=new File(dir,"result.mp4");
  web=new WebView(this);setContentView(web);
  web.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
- WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setBlockNetworkLoads(true);
+ WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setBlockNetworkLoads(true);s.setMediaPlaybackRequiresUserGesture(false);
  web.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
  web.setWebChromeClient(new WebChromeClient(){
  public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){
@@ -121,7 +121,7 @@ public class Main extends Activity {
  }
  JSONObject speech(File model,String id)throws Exception{
  File pcm=new File(dir,"pcm");
- ff("-y","-protocol_whitelist","file","-i",input.toString(),"-vn","-ac","1","-ar","16000","-f","s16le",pcm.toString());
+ ff("-y","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,wav,mp3,ogg,flac,aac,avi,mpegts","-i",input.toString(),"-vn","-ac","1","-ar","16000","-f","s16le",pcm.toString());
  cues=new JSONArray();
  try(RandomAccessFile f=new RandomAccessFile(pcm,"r")){
  if(id.startsWith("vosk")){
@@ -169,7 +169,7 @@ public class Main extends Activity {
  FFmpegKitConfig.enableStatisticsCallback(s->reply(obj("seconds",s.getTime()/1000.)));
  try{
  for(String codec:new String[]{"h264_mediacodec","mpeg4"}){
- try{ff("-y","-protocol_whitelist","file","-i",input.toString(),"-map","0:V:0","-map","0:a:0?","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2,ass="+ass+":fontsdir="+fonts,"-c:v",codec,"-b:v","12M","-c:a","aac","-movflags","+faststart",output.toString());return;}
+ try{ff("-y","-protocol_whitelist","file","-format_whitelist","mov,matroska,webm,wav,mp3,ogg,flac,aac,avi,mpegts","-i",input.toString(),"-map","0:V:0","-map","0:a:0?","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2,ass="+ass+":fontsdir="+fonts,"-c:v",codec,"-b:v","12M","-c:a","aac","-movflags","+faststart",output.toString());return;}
  catch(IOException ex){if(cancel||codec.equals("mpeg4"))throw ex;}
  }
  }finally{FFmpegKitConfig.enableStatisticsCallback(null);}
