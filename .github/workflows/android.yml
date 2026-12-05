@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    paths: ['android/**']
+    paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
@@ -44,9 +44,10 @@ jobs:
           script: |
             adb install /tmp/test.apk
             adb shell am start -W ir.bitcap.mobile/.Main
-            sleep 8
+            sleep 35
             adb shell pidof ir.bitcap.mobile
             adb exec-out screencap -p > phone.png
+      - run: python -c "from PIL import Image; im=Image.open('phone.png').convert('RGB'); assert len(set(im.resize((150,250)).getdata()))>500"
       - uses: actions/upload-artifact@v4
         with:
           name: phone
