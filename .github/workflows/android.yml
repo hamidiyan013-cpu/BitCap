@@ -1,0 +1,30 @@
+name: Android
+on:
+  push:
+    paths: ['android/**']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - run: |
+          node --test tests/editor.test.cjs
+          git clone --depth 1 --branch v1.7.6 https://github.com/ggml-org/whisper.cpp android/whisper
+          python android/prepare.py
+          gradle -p android assembleRelease
+          mkdir out
+          cp android/build/outputs/apk/release/*.apk out/app.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" out/
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions out/app.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          path: out/*
